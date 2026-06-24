@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#2563eb">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Laundri Pro">
+  <link rel="manifest" href="manifest.json">
+  <title>Laundri Pro</title>
+  <style>
+/* ══ RESET & TOKENS ══════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --c-bg:#f0f4ff;
+  --c-surface:#ffffff;
+  --c-surface2:#f8faff;
+  --c-border:#e2e8f0;
+  --c-text:#1e293b;
+  --c-text2:#64748b;
+  --c-text3:#94a3b8;
+  --c-brand:#2563eb;
+  --c-brand-dark:#1d4ed8;
+  --c-brand-light:#eff6ff;
+  --c-brand-mid:#bfdbfe;
+  --c-green:#16a34a;--c-green-bg:#dcfce7;
+  --c-red:#dc2626;--c-red-bg:#fee2e2;
+  --c-yellow:#d97706;--c-yellow-bg:#fef3c7;
+  --c-purple:#7c3aed;--c-purple-bg:#ede9fe;
+  --c-teal:#0d9488;--c-teal-bg:#ccfbf1;
+  --c-sidebar:#111827;
+  --c-sidebar-hover:rgba(255,255,255,.07);
+  --c-sidebar-active:#2563eb;
+  --sidebar-w:248px;
+  --topbar-h:58px;
+  --r:10px;--r-sm:7px;--r-xs:5px;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.06),0 1px 6px rgba(0,0,0,.04);
+  --shadow:0 2px 8px rgba(0,0,0,.08),0 1px 3px rgba(0,0,0,.06);
+  --shadow-md:0 8px 24px rgba(0,0,0,.1),0 2px 6px rgba(0,0,0,.06);
+  --trans:.18s ease;
+}
+html{font-size:15px;scroll-behavior:smooth}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+  background:var(--c-bg);color:var(--c-text);min-height:100vh;overflow-x:hidden}
+
+/* ══ LAYOUT ══════════════════════════════════════════ */
+#app{display:flex;min-height:100vh}
+
+/* Sidebar */
+.sidebar{
+  width:var(--sidebar-w);background:var(--c-sidebar);
+  position:fixed;top:0;left:0;height:100vh;
+  z-index:300;display:flex;flex-direction:column;
+  transition:transform var(--trans);overflow-y:auto;
+}
+.sb-brand{
+  display:flex;align-items:center;gap:11px;
+  padding:18px 16px;border-bottom:1px solid rgba(255,255,255,.07);
+  flex-shrink:0;
+}
+.sb-logo{
+  width:40px;height:40px;background:var(--c-brand);border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.2rem;flex-shrink:0;
+}
+.sb-name{color:#fff;font-size:.9rem;font-weight:700;display:block;line-height:1.2}
+.sb-tagline{color:#94a3b8;font-size:.68rem;display:block;margin-top:1px}
+.sb-nav{padding:10px 8px;flex:1}
+.nav-item{
+  display:flex;align-items:center;gap:9px;
+  padding:9px 11px;border-radius:var(--r-sm);
+  color:#94a3b8;font-size:.83rem;font-weight:500;
+  cursor:pointer;transition:all var(--trans);margin-bottom:2px;
+  border:none;background:none;width:100%;text-align:left;
+}
+.nav-item:hover{background:var(--c-sidebar-hover);color:#e2e8f0}
+.nav-item.active{background:var(--c-brand);color:#fff}
+.nav-icon{font-size:.95rem;width:18px;text-align:center;flex-shrink:0}
+.sb-footer{padding:12px 16px;border-top:1px solid rgba(255,255,255,.07);flex-shrink:0}
+.sb-version{color:#475569;font-size:.68rem}
+.sb-overlay{
+  display:none;position:fixed;inset:0;
+  background:rgba(0,0,0,.55);z-index:299;backdrop-filter:blur(2px);
+}
+
+/* Main */
+.main{flex:1;margin-left:var(--sidebar-w);display:flex;flex-direction:column;min-height:100vh}
+.topbar{
+  height:var(--topbar-h);background:var(--c-surface);
+  border-bottom:1px solid var(--c-border);
+  display:flex;align-items:center;gap:10px;
+  padding:0 20px;position:sticky;top:0;z-index:200;
+  box-shadow:var(--shadow-sm);
+}
+.menu-btn{
+  display:none;background:none;border:none;font-size:1.15rem;
+  cursor:pointer;color:var(--c-text2);padding:6px;border-radius:var(--r-xs);
+  transition:background var(--trans);
+}
+.menu-btn:hover{background:var(--c-bg)}
+.page-title{font-size:.98rem;font-weight:700;flex:1;color:var(--c-text)}
+.topbar-actions{display:flex;align-items:center;gap:8px}
+.clock{font-size:.75rem;color:var(--c-text3);white-space:nowrap}
+.install-btn{
+  display:none;padding:6px 12px;background:var(--c-brand);color:#fff;
+  border:none;border-radius:var(--r-xs);font-size:.75rem;font-weight:600;
+  cursor:pointer;gap:5px;align-items:center;
+}
+.install-btn.visible{display:flex}
+.offline-pill{
+  display:none;padding:3px 9px;background:var(--c-red-bg);
+  color:var(--c-red);border-radius:20px;font-size:.72rem;font-weight:700;
+}
+.offline-pill.show{display:flex;align-items:center;gap:4px}
+
+.content{padding:18px;flex:1}
+
+/* ══ CARDS ══════════════════════════════════════════ */
+.card{background:var(--c-surface);border-radius:var(--r);
+  padding:18px;box-shadow:var(--shadow);border:1px solid var(--c-border)}
+.card+.card,.card+.grid{margin-top:14px}
+.card-hd{display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:14px;gap:10px;flex-wrap:wrap}
+.card-title{font-size:.93rem;font-weight:700;color:var(--c-text)}
+
+/* ══ STATS ══════════════════════════════════════════ */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:14px}
+.stat{background:var(--c-surface);border-radius:var(--r);padding:16px;
+  box-shadow:var(--shadow);border:1px solid var(--c-border);
+  display:flex;align-items:center;gap:12px}
+.stat-icon{width:46px;height:46px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;font-size:1.25rem;flex-shrink:0}
+.si-blue{background:var(--c-brand-light)}
+.si-green{background:var(--c-green-bg)}
+.si-yellow{background:var(--c-yellow-bg)}
+.si-purple{background:var(--c-purple-bg)}
+.si-teal{background:var(--c-teal-bg)}
+.stat-lbl{font-size:.72rem;color:var(--c-text2);font-weight:600;letter-spacing:.01em}
+.stat-val{font-size:1.35rem;font-weight:800;color:var(--c-text);line-height:1.1}
+.stat-sub{font-size:.68rem;color:var(--c-text3);margin-top:1px}
+
+/* ══ BUTTONS ════════════════════════════════════════ */
+.btn{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:8px 16px;border-radius:var(--r-sm);
+  font-size:.83rem;font-weight:600;cursor:pointer;
+  border:none;transition:all var(--trans);white-space:nowrap;
+  font-family:inherit;
+}
+.btn-primary{background:var(--c-brand);color:#fff}
+.btn-primary:hover{background:var(--c-brand-dark);transform:translateY(-1px);box-shadow:0 4px 12px rgba(37,99,235,.3)}
+.btn-success{background:var(--c-green);color:#fff}
+.btn-success:hover{background:#15803d}
+.btn-danger{background:var(--c-red);color:#fff}
+.btn-danger:hover{background:#b91c1c}
+.btn-ghost{background:var(--c-surface2);color:var(--c-text2);border:1.5px solid var(--c-border)}
+.btn-ghost:hover{background:var(--c-bg);color:var(--c-text)}
+.btn-sm{padding:6px 11px;font-size:.78rem}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none!important;box-shadow:none!important}
+
+/* ══ FORMS ══════════════════════════════════════════ */
+.fg{margin-bottom:12px}
+.form-row{display:grid;gap:10px}
+.cols2{grid-template-columns:1fr 1fr}
+.cols3{grid-template-columns:1fr 1fr 1fr}
+label{display:block;font-size:.76rem;font-weight:700;color:var(--c-text2);margin-bottom:4px;letter-spacing:.01em}
+input,select,textarea{
+  width:100%;padding:8px 11px;
+  border:1.5px solid var(--c-border);border-radius:var(--r-sm);
+  font-size:.85rem;color:var(--c-text);background:var(--c-surface);
+  transition:border-color var(--trans),box-shadow var(--trans);
+  font-family:inherit;
+}
+input:focus,select:focus,textarea:focus{
+  outline:none;border-color:var(--c-brand);
+  box-shadow:0 0 0 3px rgba(37,99,235,.1);
+}
+textarea{resize:vertical;min-height:62px}
+.ig{display:flex;gap:7px}.ig input{flex:1}
+
+/* ══ TABLE ══════════════════════════════════════════ */
+.tbl-wrap{overflow-x:auto;border-radius:var(--r-sm);border:1px solid var(--c-border)}
+table{width:100%;border-collapse:collapse;font-size:.82rem}
+th{background:var(--c-surface2);padding:9px 11px;text-align:left;
+  font-weight:700;color:var(--c-text2);border-bottom:2px solid var(--c-border);white-space:nowrap}
+td{padding:9px 11px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+tr:hover td{background:var(--c-surface2)}
+tr:last-child td{border-bottom:none}
+
+/* ══ BADGE ══════════════════════════════════════════ */
+.badge{display:inline-flex;align-items:center;padding:3px 8px;
+  border-radius:20px;font-size:.7rem;font-weight:700}
+.b-proses{background:var(--c-brand-light);color:var(--c-brand)}
+.b-selesai{background:var(--c-green-bg);color:var(--c-green)}
+.b-diambil{background:#f1f5f9;color:#64748b}
+.b-batal{background:var(--c-red-bg);color:var(--c-red)}
+
+/* ══ ORDER FORM ═════════════════════════════════════ */
+.order-layout{display:grid;grid-template-columns:1fr 330px;gap:16px;align-items:start}
+.svc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:8px}
+.svc-card{
+  border:2px solid var(--c-border);border-radius:var(--r-sm);
+  padding:11px;cursor:pointer;transition:all var(--trans);background:var(--c-surface);
+}
+.svc-card:hover{border-color:var(--c-brand);background:var(--c-brand-light)}
+.svc-card.sel{border-color:var(--c-brand);background:var(--c-brand-light)}
+.svc-name{font-weight:700;font-size:.82rem;color:var(--c-text);margin-bottom:2px}
+.svc-price{font-size:.88rem;font-weight:800;color:var(--c-brand)}
+.svc-unit{font-size:.69rem;color:var(--c-text3)}
+
+/* Cart */
+.cart-panel{position:sticky;top:76px}
+.cart-items{max-height:260px;overflow-y:auto}
+.cart-item{display:flex;align-items:center;gap:8px;
+  padding:7px 0;border-bottom:1px solid #f1f5f9}
+.cart-item:last-child{border-bottom:none}
+.ci-info{flex:1;min-width:0}
+.ci-name{font-size:.8rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ci-sub{font-size:.72rem;color:var(--c-text3)}
+.qty-ctrl{display:flex;align-items:center;gap:5px;flex-shrink:0}
+.qty-btn{
+  width:22px;height:22px;border-radius:5px;border:1.5px solid var(--c-border);
+  background:var(--c-surface);cursor:pointer;font-size:.85rem;
+  display:flex;align-items:center;justify-content:center;font-weight:700;
+  color:var(--c-text2);transition:all var(--trans);
+}
+.qty-btn:hover{background:var(--c-brand);color:#fff;border-color:var(--c-brand)}
+.qty-n{font-size:.82rem;font-weight:700;min-width:18px;text-align:center}
+.total-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:.88rem}
+.total-row.grand{font-weight:800;font-size:1rem;color:var(--c-brand);
+  border-top:2px solid var(--c-border);padding-top:10px;margin-top:4px}
+
+/* ══ MODAL ══════════════════════════════════════════ */
+.modal-bg{
+  position:fixed;inset:0;background:rgba(0,0,0,.5);
+  z-index:500;display:flex;align-items:center;justify-content:center;
+  padding:14px;backdrop-filter:blur(3px);
+}
+.modal{
+  background:var(--c-surface);border-radius:var(--r);
+  box-shadow:var(--shadow-md);max-width:500px;width:100%;
+  max-height:92vh;overflow-y:auto;padding:22px;
+}
+.modal-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.modal-title{font-size:1rem;font-weight:700}
+.modal-ft{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+
+/* ══ STRUK ══════════════════════════════════════════ */
+.struk{font-family:'Courier New',monospace;max-width:290px;
+  margin:0 auto;font-size:11.5px;line-height:1.5;background:#fff;padding:14px}
+.struk-hd{text-align:center;margin-bottom:6px}
+.struk-brand{font-size:15px;font-weight:900;letter-spacing:.5px}
+.struk-addr{font-size:10.5px;color:#555}
+.s-divider{border:none;border-top:1px dashed #aaa;margin:6px 0}
+.s-row{display:flex;justify-content:space-between;gap:6px;font-size:11.5px;margin:1.5px 0}
+.s-row.bold{font-weight:700}
+.s-row.big{font-size:13px;font-weight:900}
+.s-items th,.s-items td{font-size:10.5px;padding:1px 3px;text-align:left}
+.s-items th:last-child,.s-items td:last-child{text-align:right}
+.struk-ft{text-align:center;font-size:10.5px;color:#555;margin-top:6px}
+.print-modal{max-width:340px}
+
+/* ══ MISC ═══════════════════════════════════════════ */
+.empty{text-align:center;padding:40px 16px;color:var(--c-text3)}
+.empty-ico{font-size:2.5rem;margin-bottom:8px}
+.empty p{font-size:.85rem}
+.loader{display:flex;align-items:center;justify-content:center;
+  padding:40px;color:var(--c-text3);gap:10px}
+.spinner{width:18px;height:18px;border:2.5px solid var(--c-border);
+  border-top-color:var(--c-brand);border-radius:50%;animation:spin .65s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toast{position:fixed;bottom:20px;right:20px;z-index:9999;
+  background:var(--c-sidebar);color:#fff;padding:9px 16px;
+  border-radius:var(--r-sm);font-size:.83rem;font-weight:500;
+  transform:translateY(80px);opacity:0;transition:all .28s ease;
+  pointer-events:none;max-width:280px;box-shadow:var(--shadow-md)}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.ok{background:var(--c-green)}
+.toast.err{background:var(--c-red)}
+.filter-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.ftab{padding:4px 11px;border-radius:20px;font-size:.76rem;font-weight:700;
+  cursor:pointer;border:1.5px solid var(--c-border);
+  background:var(--c-surface);color:var(--c-text2);transition:all var(--trans)}
+.ftab:hover{border-color:var(--c-brand);color:var(--c-brand)}
+.ftab.active{background:var(--c-brand);color:#fff;border-color:var(--c-brand)}
+.srch{position:relative}
+.srch input{padding-left:34px}
+.srch-ico{position:absolute;left:10px;top:50%;transform:translateY(-50%);
+  color:var(--c-text3);font-size:.85rem;pointer-events:none}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.di label{font-size:.7rem;color:var(--c-text3);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.di p{font-size:.88rem;font-weight:600;margin-top:2px}
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.sep{border:none;border-top:1px solid var(--c-border);margin:10px 0}
+.info-box{background:var(--c-surface2);border-radius:var(--r-sm);padding:11px;border:1px solid var(--c-border)}
+
+/* ══ CHART ══════════════════════════════════════════ */
+.chart-wrap svg{width:100%;display:block}
+
+/* ══ RESPONSIVE ═════════════════════════════════════ */
+@media(max-width:920px){
+  .order-layout{grid-template-columns:1fr}
+  .cart-panel{position:static}
+  .dash-grid{grid-template-columns:1fr}
+}
+@media(max-width:768px){
+  :root{--sidebar-w:0px}
+  .sidebar{width:248px;transform:translateX(-100%);box-shadow:var(--shadow-md)}
+  .sidebar.open{transform:translateX(0)}
+  .sb-overlay.open{display:block}
+  .main{margin-left:0}
+  .menu-btn{display:flex}
+  .content{padding:12px}
+  .stats-grid{grid-template-columns:1fr 1fr;gap:9px}
+  .stat{padding:12px}
+  .stat-val{font-size:1.15rem}
+  .cols2,.cols3{grid-template-columns:1fr}
+  .detail-grid{grid-template-columns:1fr}
+  th,td{padding:7px 9px}
+}
+@media(max-width:420px){
+  .svc-grid{grid-template-columns:1fr 1fr}
+  .modal{padding:14px}
+  .stats-grid{gap:7px}
+}
+
+/* ══ PRINT ══════════════════════════════════════════ */
+@media print{
+  body *{visibility:hidden}
+  #printModal,#printModal *{visibility:visible}
+  #printModal{position:fixed;inset:0;display:flex!important;
+    align-items:center;justify-content:center;background:#fff;z-index:99999}
+  .no-print{display:none!important}
+}
+  </style>
+</head>
+<body>
+<div id="app">
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-brand">
+      <div class="sb-logo">🫧</div>
+      <div>
+        <span class="sb-name" id="sbName">Laundri Pro</span>
+        <span class="sb-tagline">Management System</span>
+      </div>
+    </div>
+    <nav class="sb-nav">
+      <button class="nav-item active" onclick="go('dashboard')" data-p="dashboard"><span class="nav-icon">📊</span>Dashboard</button>
+      <button class="nav-item" onclick="go('new-order')" data-p="new-order"><span class="nav-icon">➕</span>Order Baru</button>
+      <button class="nav-item" onclick="go('orders')" data-p="orders"><span class="nav-icon">📋</span>Daftar Order</button>
+      <button class="nav-item" onclick="go('customers')" data-p="customers"><span class="nav-icon">👥</span>Pelanggan</button>
+      <button class="nav-item" onclick="go('services')" data-p="services"><span class="nav-icon">🏷️</span>Layanan & Harga</button>
+      <button class="nav-item" onclick="go('laporan')" data-p="laporan"><span class="nav-icon">📈</span>Laporan</button>
+      <button class="nav-item" onclick="go('settings')" data-p="settings"><span class="nav-icon">⚙️</span>Pengaturan</button>
+    </nav>
+    <div class="sb-footer"><div class="sb-version">Laundri Pro v1.0 • PWA Offline</div></div>
+  </aside>
+  <div class="sb-overlay" id="sbOverlay" onclick="closeSb()"></div>
+
+  <!-- Main -->
+  <main class="main">
+    <header class="topbar">
+      <button class="menu-btn" onclick="toggleSb()">☰</button>
+      <h1 class="page-title" id="pageTitle">Dashboard</h1>
+      <div class="topbar-actions">
+        <span class="offline-pill" id="offlinePill">⚡ Offline</span>
+        <button class="install-btn" id="installBtn" onclick="installPWA()">📲 Install App</button>
+        <span class="clock" id="clock"></span>
+      </div>
+    </header>
+    <div class="content" id="content">
+      <div class="loader"><div class="spinner"></div> Memuat...</div>
+    </div>
+  </main>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Print Modal -->
+<div class="modal-bg" id="printModal" style="display:none">
+  <div class="modal print-modal">
+    <div class="struk" id="strukContent"></div>
+    <div class="modal-ft no-print">
+      <button class="btn btn-primary" onclick="window.print()">🖨️ Cetak</button>
+      <button class="btn btn-ghost" onclick="closeModal('printModal')">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<!-- General Modal -->
+<div class="modal-bg" id="gModal" style="display:none">
+  <div class="modal" id="gModalBody"></div>
+</div>
+
+<script src="db.js"></script>
+<script>
+// ══════════════════════════════════════════════════════
+//  APP STATE
+// ══════════════════════════════════════════════════════
+const S = {
+  page:'dashboard', cart:[], services:[], settings:{},
+  orderFilter:'all', orderSearch:'', customers:[]
+};
+
+// ══════════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════════
+let deferredPrompt = null;
+
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault(); deferredPrompt = e;
+  document.getElementById('installBtn').classList.add('visible');
+});
+
+async function installPWA() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  if (outcome === 'accepted') {
+    document.getElementById('installBtn').classList.remove('visible');
+    toast('Aplikasi berhasil diinstall! ✅', 'ok');
+  }
+  deferredPrompt = null;
+}
+
+window.addEventListener('online',  () => document.getElementById('offlinePill').classList.remove('show'));
+window.addEventListener('offline', () => document.getElementById('offlinePill').classList.add('show'));
+if (!navigator.onLine) document.getElementById('offlinePill').classList.add('show');
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+
+window.onload = async () => {
+  tickClock(); setInterval(tickClock, 1000);
+  await DB.seedDefaults();
+  S.settings = await DB.getSettings();
+  document.getElementById('sbName').textContent = S.settings.nama_usaha || 'Laundri Pro';
+  go('dashboard');
+};
+
+function tickClock() {
+  const now = new Date();
+  document.getElementById('clock').textContent =
+    now.toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short'}) + ' ' +
+    now.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
+}
+
+// ── NAV ────────────────────────────────────────────────
+function go(page) {
+  S.page = page;
+  document.querySelectorAll('.nav-item').forEach(el =>
+    el.classList.toggle('active', el.dataset.p === page));
+  const titles = {dashboard:'Dashboard','new-order':'Order Baru',orders:'Daftar Order',
+    customers:'Pelanggan',services:'Layanan & Harga',laporan:'Laporan',settings:'Pengaturan'};
+  document.getElementById('pageTitle').textContent = titles[page] || page;
+  closeSb();
+  const c = document.getElementById('content');
+  c.innerHTML = `<div class="loader"><div class="spinner"></div> Memuat...</div>`;
+  ({dashboard:pgDashboard,'new-order':pgNewOrder,orders:pgOrders,
+    customers:pgCustomers,services:pgServices,laporan:pgLaporan,settings:pgSettings})[page]?.();
+}
+
+function toggleSb(){
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sbOverlay').classList.toggle('open');
+}
+function closeSb(){
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sbOverlay').classList.remove('open');
+}
+function closeModal(id){ document.getElementById(id).style.display='none' }
+function openModal(id){ document.getElementById(id).style.display='flex' }
+function toast(msg,type=''){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.className=`toast show ${type}`;
+  clearTimeout(t._t);t._t=setTimeout(()=>{t.className='toast'},3000);
+}
+function fmt(n){ return 'Rp '+(Number(n)||0).toLocaleString('id-ID') }
+function sBadge(s){
+  const m={Proses:'b-proses',Selesai:'b-selesai',Diambil:'b-diambil',Batal:'b-batal'};
+  return `<span class="badge ${m[s]||'b-proses'}">${s}</span>`;
+}
+
+// ══════════════════════════════════════════════════════
+//  DASHBOARD
+// ══════════════════════════════════════════════════════
+async function pgDashboard() {
+  const data = await DB.getDashboardData();
+  document.getElementById('content').innerHTML = `
+    <div class="stats-grid">
+      <div class="stat"><div class="stat-icon si-blue">📦</div><div>
+        <div class="stat-lbl">Order Hari Ini</div>
+        <div class="stat-val">${data.todayOrders}</div></div></div>
+      <div class="stat"><div class="stat-icon si-green">💰</div><div>
+        <div class="stat-lbl">Pendapatan Hari Ini</div>
+        <div class="stat-val" style="font-size:1.05rem">${fmt(data.todayRevenue)}</div></div></div>
+      <div class="stat"><div class="stat-icon si-yellow">⏳</div><div>
+        <div class="stat-lbl">Sedang Proses</div>
+        <div class="stat-val">${data.pendingCount}</div></div></div>
+      <div class="stat"><div class="stat-icon si-purple">👥</div><div>
+        <div class="stat-lbl">Total Pelanggan</div>
+        <div class="stat-val">${data.totalCustomers}</div></div></div>
+    </div>
+    <div class="dash-grid">
+      <div class="card">
+        <div class="card-title" style="margin-bottom:12px">📈 Pendapatan 7 Hari Terakhir</div>
+        <div class="chart-wrap" id="chartWrap"></div>
+      </div>
+      <div class="card">
+        <div class="card-hd">
+          <div class="card-title">📋 Order Terbaru</div>
+          <button class="btn btn-primary btn-sm" onclick="go('new-order')">➕ Baru</button>
+        </div>
+        <div id="recentOrd"></div>
+      </div>
+    </div>`;
+  drawChart(data.chart);
+  loadRecent();
+}
+
+function drawChart(d) {
+  const W=400,H=170,p={t:8,r:8,b:28,l:52};
+  const iw=W-p.l-p.r, ih=H-p.t-p.b;
+  const maxV=Math.max(...d.map(x=>x.value),1);
+  let bars='',xlbls='',vlbls='',yaxis='';
+  d.forEach((pt,i)=>{
+    const bw=(iw/d.length)*.58, gap=iw/d.length;
+    const x=p.l+i*gap+gap*.21;
+    const bh=(pt.value/maxV)*ih, y=p.t+ih-bh;
+    bars+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" fill="${pt.value>0?'#3b82f6':'#e2e8f0'}" rx="3"/>`;
+    xlbls+=`<text x="${(x+bw/2).toFixed(1)}" y="${H-3}" text-anchor="middle" font-size="9.5" fill="#94a3b8">${pt.label}</text>`;
+    if(pt.value>0) vlbls+=`<text x="${(x+bw/2).toFixed(1)}" y="${(y-3).toFixed(1)}" text-anchor="middle" font-size="8.5" fill="#2563eb">${(pt.value/1000).toFixed(0)}k</text>`;
+  });
+  for(let i=0;i<=4;i++){
+    const v=maxV/4*i, y=p.t+ih-ih/4*i;
+    yaxis+=`<text x="${p.l-5}" y="${(y+3).toFixed(1)}" text-anchor="end" font-size="9" fill="#94a3b8">${(v/1000).toFixed(0)}k</text>`;
+    yaxis+=`<line x1="${p.l}" y1="${y.toFixed(1)}" x2="${W-p.r}" y2="${y.toFixed(1)}" stroke="#f1f5f9" stroke-width="1"/>`;
+  }
+  document.getElementById('chartWrap').innerHTML=
+    `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${yaxis}${bars}${xlbls}${vlbls}</svg>`;
+}
+
+async function loadRecent() {
+  const orders = await DB.getOrders();
+  const el = document.getElementById('recentOrd');
+  if (!el) return;
+  const recent = orders.slice(0,5);
+  if (!recent.length){el.innerHTML=`<div class="empty"><div class="empty-ico">📭</div><p>Belum ada order</p></div>`;return}
+  el.innerHTML=`<div class="tbl-wrap"><table>
+    <tr><th>ID</th><th>Pelanggan</th><th>Total</th><th>Status</th></tr>
+    ${recent.map(o=>`<tr>
+      <td><a href="#" onclick="viewOrder('${o.id}')" style="color:var(--c-brand);font-weight:700;font-size:.78rem">${o.id}</a></td>
+      <td style="font-size:.8rem">${o.customerName}</td>
+      <td style="font-size:.8rem;font-weight:700">${fmt(o.total)}</td>
+      <td>${sBadge(o.status)}</td>
+    </tr>`).join('')}
+  </table></div>`;
+}
+
+// ══════════════════════════════════════════════════════
+//  NEW ORDER
+// ══════════════════════════════════════════════════════
+async function pgNewOrder() {
+  S.services = await DB.getServices();
+  S.cart = [];
+  document.getElementById('content').innerHTML = `
+    <div class="order-layout">
+      <div>
+        <div class="card" style="margin-bottom:12px">
+          <div class="card-hd"><div class="card-title">👤 Data Pelanggan</div></div>
+          <div class="form-row cols2">
+            <div class="fg"><label>Nama Pelanggan *</label>
+              <div class="ig">
+                <input type="text" id="cName" placeholder="Nama pelanggan" oninput="autoFillCust(this.value)">
+                <button class="btn btn-ghost btn-sm" onclick="searchCustModal()">🔍</button>
+              </div></div>
+            <div class="fg"><label>No. Telepon *</label>
+              <input type="tel" id="cPhone" placeholder="08xxx"></div>
+          </div>
+          <div class="fg"><label>Alamat</label>
+            <input type="text" id="cAddr" placeholder="Alamat (opsional)"></div>
+          <div class="fg"><label>Catatan Order</label>
+            <textarea id="oNotes" placeholder="Catatan khusus..."></textarea></div>
+        </div>
+        <div class="card">
+          <div class="card-hd"><div class="card-title">🏷️ Pilih Layanan</div></div>
+          <div class="svc-grid">
+            ${S.services.map(s=>`
+              <div class="svc-card" onclick="addCart('${s.id}')" id="sc-${s.id}">
+                <div class="svc-name">${s.name}</div>
+                <div class="svc-price">${fmt(s.price)}</div>
+                <div class="svc-unit">per ${s.unit}</div>
+              </div>`).join('')}
+          </div>
+        </div>
+      </div>
+      <div class="cart-panel">
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-title">🛒 Keranjang</div>
+            <button class="btn btn-ghost btn-sm" onclick="clearCart()">Kosongkan</button>
+          </div>
+          <div class="cart-items" id="cartItems">
+            <div class="empty" style="padding:16px"><div class="empty-ico">🛒</div><p>Pilih layanan</p></div>
+          </div>
+          <hr class="sep">
+          <div class="total-row grand"><span>Total</span><span id="cartTotal">Rp 0</span></div>
+          <div class="fg" style="margin-top:10px"><label>Uang Muka (DP)</label>
+            <input type="number" id="dpAmt" placeholder="0" min="0" oninput="renderSisa()"></div>
+          <div class="total-row" id="sisaRow" style="color:var(--c-red);font-weight:700">
+            <span>Sisa Bayar</span><span id="cartSisa">Rp 0</span></div>
+          <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:12px" onclick="submitOrder()">
+            💾 Simpan Order</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function addCart(id) {
+  const svc=S.services.find(s=>s.id===id); if(!svc) return;
+  const ex=S.cart.find(c=>c.id===id);
+  if(ex) ex.qty++; else S.cart.push({id,name:svc.name,price:svc.price,unit:svc.unit,qty:1});
+  renderCart();
+}
+function removeCart(id) {
+  const i=S.cart.findIndex(c=>c.id===id); if(i<0) return;
+  if(S.cart[i].qty>1) S.cart[i].qty--; else S.cart.splice(i,1);
+  renderCart();
+}
+function clearCart(){ S.cart=[]; renderCart(); }
+function renderCart() {
+  const el=document.getElementById('cartItems'); if(!el) return;
+  if(!S.cart.length){
+    el.innerHTML=`<div class="empty" style="padding:16px"><div class="empty-ico">🛒</div><p>Pilih layanan</p></div>`;
+    document.getElementById('cartTotal').textContent='Rp 0';
+    renderSisa(); return;
+  }
+  let total=0;
+  el.innerHTML=S.cart.map(c=>{
+    const sub=c.price*c.qty; total+=sub;
+    return `<div class="cart-item">
+      <div class="ci-info">
+        <div class="ci-name">${c.name}</div>
+        <div class="ci-sub">${fmt(c.price)} × ${c.qty} ${c.unit}</div>
+      </div>
+      <div class="qty-ctrl">
+        <button class="qty-btn" onclick="removeCart('${c.id}')">−</button>
+        <span class="qty-n">${c.qty}</span>
+        <button class="qty-btn" onclick="addCart('${c.id}')">+</button>
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('cartTotal').textContent=fmt(total);
+  renderSisa();
+}
+function renderSisa() {
+  const total=S.cart.reduce((s,c)=>s+c.price*c.qty,0);
+  const dp=parseFloat(document.getElementById('dpAmt')?.value||0);
+  const sisa=Math.max(0,total-dp);
+  const el=document.getElementById('cartSisa'); if(el) el.textContent=fmt(sisa);
+}
+
+async function autoFillCust(name) {
+  if (name.length < 2) return;
+  const custs = await DB.getCustomers();
+  const match = custs.find(c => c.name.toLowerCase() === name.toLowerCase());
+  if (match) {
+    document.getElementById('cPhone').value = match.phone;
+    document.getElementById('cAddr').value = match.address || '';
+  }
+}
+
+async function submitOrder() {
+  const name=document.getElementById('cName')?.value.trim();
+  const phone=document.getElementById('cPhone')?.value.trim();
+  const addr=document.getElementById('cAddr')?.value.trim();
+  const notes=document.getElementById('oNotes')?.value.trim();
+  const dp=parseFloat(document.getElementById('dpAmt')?.value||0);
+  if(!name){toast('Nama pelanggan wajib diisi!','err');return}
+  if(!phone){toast('Nomor telepon wajib diisi!','err');return}
+  if(!S.cart.length){toast('Keranjang masih kosong!','err');return}
+  const total=S.cart.reduce((s,c)=>s+c.price*c.qty,0);
+  const btn=event.currentTarget; btn.disabled=true; btn.textContent='Menyimpan...';
+  try {
+    const res=await DB.saveOrder({
+      customerName:name, phone, address:addr,
+      items:JSON.stringify(S.cart), total, dp, notes
+    });
+    if(res.success){
+      toast('Order disimpan! ID: '+res.id,'ok');
+      S.cart=[];
+      setTimeout(()=>showStrukById(res.id), 400);
+      setTimeout(()=>go('orders'), 600);
+    }
+  } catch(e){ toast('Gagal: '+e.message,'err'); }
+  btn.disabled=false; btn.textContent='💾 Simpan Order';
+}
+
+async function searchCustModal() {
+  const custs = await DB.getCustomers();
+  const body = document.getElementById('gModalBody');
+  body.innerHTML=`
+    <div class="modal-hd"><span class="modal-title">🔍 Cari Pelanggan</span>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('gModal')">✕</button></div>
+    <div class="srch fg"><span class="srch-ico">🔍</span>
+      <input type="text" placeholder="Cari nama atau telepon..." oninput="filterCustSearch(this.value)"></div>
+    <div id="csList" style="max-height:280px;overflow-y:auto">${renderCsList(custs)}</div>`;
+  window._allCusts=custs;
+  openModal('gModal');
+}
+function renderCsList(list) {
+  if(!list.length) return `<div class="empty" style="padding:12px"><p>Tidak ada pelanggan</p></div>`;
+  return list.map(c=>`<div onclick="pickCust('${c.name.replace(/'/g,"\\'")}','${c.phone}','${(c.address||'').replace(/'/g,"\\'")}')";
+    style="padding:9px;cursor:pointer;border-radius:7px;border-bottom:1px solid var(--c-border)"
+    onmouseover="this.style.background='var(--c-bg)'" onmouseout="this.style.background=''">
+    <b style="font-size:.85rem">${c.name}</b>
+    <span style="font-size:.76rem;color:var(--c-text3);margin-left:7px">${c.phone}</span>
+    <div style="font-size:.73rem;color:var(--c-text3)">${c.address||'-'}</div>
+  </div>`).join('');
+}
+function filterCustSearch(q) {
+  const f=(window._allCusts||[]).filter(c=>c.name.toLowerCase().includes(q.toLowerCase())||c.phone.includes(q));
+  document.getElementById('csList').innerHTML=renderCsList(f);
+}
+function pickCust(name,phone,addr) {
+  document.getElementById('cName').value=name;
+  document.getElementById('cPhone').value=phone;
+  document.getElementById('cAddr').value=addr;
+  closeModal('gModal');
+}
+
+// ══════════════════════════════════════════════════════
+//  ORDERS LIST
+// ══════════════════════════════════════════════════════
+function pgOrders() {
+  document.getElementById('content').innerHTML=`
+    <div class="card">
+      <div class="card-hd">
+        <div class="card-title">📋 Daftar Order</div>
+        <button class="btn btn-primary btn-sm" onclick="go('new-order')">➕ Order Baru</button>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+        <div class="srch" style="flex:1;min-width:180px">
+          <span class="srch-ico">🔍</span>
+          <input type="text" placeholder="Cari ID, nama, telepon..." oninput="filterOrders(this.value)">
+        </div>
+      </div>
+      <div class="filter-tabs" style="margin-bottom:12px">
+        <div class="ftab active" onclick="setOrdFilter('all',this)">Semua</div>
+        <div class="ftab" onclick="setOrdFilter('Proses',this)">Proses</div>
+        <div class="ftab" onclick="setOrdFilter('Selesai',this)">Selesai</div>
+        <div class="ftab" onclick="setOrdFilter('Diambil',this)">Diambil</div>
+        <div class="ftab" onclick="setOrdFilter('Batal',this)">Batal</div>
+      </div>
+      <div id="ordTable"><div class="loader"><div class="spinner"></div></div></div>
+    </div>`;
+  loadOrdTable();
+}
+async function loadOrdTable() {
+  const f={};
+  if(S.orderFilter!=='all') f.status=S.orderFilter;
+  if(S.orderSearch) f.search=S.orderSearch;
+  const orders=await DB.getOrders(f);
+  const el=document.getElementById('ordTable'); if(!el) return;
+  if(!orders.length){el.innerHTML=`<div class="empty"><div class="empty-ico">📭</div><p>Tidak ada order</p></div>`;return}
+  el.innerHTML=`<div class="tbl-wrap"><table>
+    <tr><th>ID</th><th>Tanggal</th><th>Pelanggan</th><th>Total</th><th>DP</th><th>Sisa</th><th>Selesai</th><th>Status</th><th>Aksi</th></tr>
+    ${orders.map(o=>`<tr>
+      <td><b style="font-size:.79rem;color:var(--c-brand)">${o.id}</b></td>
+      <td style="font-size:.76rem;white-space:nowrap">${(o.date||'').substring(0,16)}</td>
+      <td><div style="font-weight:700;font-size:.83rem">${o.customerName}</div>
+        <div style="font-size:.72rem;color:var(--c-text3)">${o.phone}</div></td>
+      <td style="font-weight:700;font-size:.83rem">${fmt(o.total)}</td>
+      <td style="color:var(--c-green);font-size:.83rem">${fmt(o.dp)}</td>
+      <td style="color:${o.sisa>0?'var(--c-red)':'var(--c-text3)'};font-weight:700;font-size:.83rem">${fmt(o.sisa)}</td>
+      <td style="font-size:.76rem;white-space:nowrap">${o.finishDate||'-'}</td>
+      <td>${sBadge(o.status)}</td>
+      <td><div style="display:flex;gap:4px">
+        <button class="btn btn-ghost btn-sm" onclick="viewOrder('${o.id}')">👁️</button>
+        <button class="btn btn-ghost btn-sm" onclick="showStrukById('${o.id}')">🖨️</button>
+      </div></td>
+    </tr>`).join('')}
+  </table></div>`;
+}
+function setOrdFilter(f,el){
+  S.orderFilter=f;
+  document.querySelectorAll('.ftab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active'); loadOrdTable();
+}
+function filterOrders(q){
+  S.orderSearch=q;
+  clearTimeout(window._ft);
+  window._ft=setTimeout(loadOrdTable,380);
+}
+
+async function viewOrder(id) {
+  const o=await DB.getOrderById(id); if(!o){toast('Order tidak ditemukan','err');return}
+  let items=[]; try{items=JSON.parse(o.items)}catch(e){}
+  const body=document.getElementById('gModalBody');
+  body.innerHTML=`
+    <div class="modal-hd"><span class="modal-title">📋 Detail Order</span>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('gModal')">✕</button></div>
+    <div class="detail-grid">
+      <div class="di"><label>ID Order</label><p style="color:var(--c-brand)">${o.id}</p></div>
+      <div class="di"><label>Tanggal</label><p>${o.date||'-'}</p></div>
+      <div class="di"><label>Pelanggan</label><p>${o.customerName}</p></div>
+      <div class="di"><label>Telepon</label><p>${o.phone}</p></div>
+      <div class="di"><label>Alamat</label><p>${o.address||'-'}</p></div>
+      <div class="di"><label>Est. Selesai</label><p>${o.finishDate||'-'}</p></div>
+      <div class="di"><label>Status</label><p>${sBadge(o.status)}</p></div>
+      <div class="di"><label>Catatan</label><p>${o.notes||'-'}</p></div>
+    </div>
+    <div class="tbl-wrap" style="margin-bottom:10px">
+      <table><tr><th>Layanan</th><th>Qty</th><th>Satuan</th><th>Harga</th><th>Subtotal</th></tr>
+        ${items.map(i=>`<tr>
+          <td>${i.name}</td><td>${i.qty}</td><td>${i.unit}</td>
+          <td>${fmt(i.price)}</td><td style="font-weight:700">${fmt(i.price*i.qty)}</td>
+        </tr>`).join('')}
+      </table></div>
+    <div class="info-box" style="margin-bottom:10px">
+      <div class="total-row"><span>Total</span><b>${fmt(o.total)}</b></div>
+      <div class="total-row"><span>DP Dibayar</span><span style="color:var(--c-green);font-weight:700">${fmt(o.dp)}</span></div>
+      <div class="total-row" style="color:${o.sisa>0?'var(--c-red)':'var(--c-text3)'}">
+        <span>${o.sisa>0?'Sisa Bayar':'LUNAS ✓'}</span><b>${o.sisa>0?fmt(o.sisa):''}</b></div>
+    </div>
+    <div class="info-box" style="margin-bottom:10px">
+      <div style="font-size:.75rem;font-weight:700;color:var(--c-text2);margin-bottom:7px">UBAH STATUS</div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap">
+        ${['Proses','Selesai','Diambil','Batal'].map(st=>
+          `<button class="btn btn-sm ${o.status===st?'btn-primary':'btn-ghost'}"
+            onclick="changeStatus('${o.id}','${st}')">${st}</button>`).join('')}
+      </div>
+    </div>
+    ${o.sisa>0?`
+    <div class="info-box" style="background:var(--c-yellow-bg);border-color:#fde68a">
+      <div style="font-size:.75rem;font-weight:700;color:var(--c-yellow);margin-bottom:7px">💰 TERIMA PEMBAYARAN</div>
+      <div style="display:flex;gap:8px">
+        <input type="number" id="newDp" value="${o.total}" min="0" style="flex:1">
+        <button class="btn btn-success btn-sm" onclick="processPay('${o.id}')">Bayar</button>
+      </div>
+    </div>`:''}
+    <div class="modal-ft">
+      <button class="btn btn-ghost" onclick="showStrukById('${o.id}')">🖨️ Cetak Struk</button>
+      <button class="btn btn-ghost" onclick="closeModal('gModal')">Tutup</button>
+    </div>`;
+  openModal('gModal');
+}
+
+async function changeStatus(id,status) {
+  await DB.updateOrderStatus(id,status);
+  toast('Status → '+status,'ok');
+  closeModal('gModal'); loadOrdTable();
+}
+async function processPay(id) {
+  const dp=parseFloat(document.getElementById('newDp').value||0);
+  const res=await DB.updatePayment(id,dp);
+  if(res.success){
+    toast(res.sisa<=0?'Lunas! ✅':`Sisa: ${fmt(res.sisa)}`,'ok');
+    closeModal('gModal'); loadOrdTable();
+  }
+}
+
+// ══════════════════════════════════════════════════════
+//  STRUK
+// ══════════════════════════════════════════════════════
+async function showStrukById(id) {
+  const o=await DB.getOrderById(id); if(!o) return;
+  const s=await DB.getSettings();
+  let items=[]; try{items=JSON.parse(o.items)}catch(e){}
+  const sisa=o.sisa||(o.total-o.dp);
+  document.getElementById('strukContent').innerHTML=`
+    <div class="struk-hd">
+      <div class="struk-brand">${s.nama_usaha||'Laundri Pro'}</div>
+      <div class="struk-addr">${s.alamat||''}</div>
+      <div class="struk-addr">Telp: ${s.telepon||'-'}</div>
+    </div>
+    <hr class="s-divider">
+    <div class="s-row"><span>No. Order</span><b>${o.id}</b></div>
+    <div class="s-row"><span>Tanggal</span><span>${o.date||''}</span></div>
+    <div class="s-row"><span>Pelanggan</span><b>${o.customerName}</b></div>
+    <div class="s-row"><span>Telepon</span><span>${o.phone}</span></div>
+    ${o.address?`<div class="s-row"><span>Alamat</span><span>${o.address}</span></div>`:''}
+    <hr class="s-divider">
+    <table class="s-items" style="width:100%;border-collapse:collapse">
+      <tr><th>Layanan</th><th style="text-align:center">Qty</th><th style="text-align:right">Harga</th></tr>
+      ${items.map(i=>`<tr>
+        <td>${i.name}</td>
+        <td style="text-align:center">${i.qty} ${i.unit}</td>
+        <td style="text-align:right">${fmt(i.price*i.qty).replace('Rp ','')}</td>
+      </tr>`).join('')}
+    </table>
+    <hr class="s-divider">
+    <div class="s-row bold"><span>Total</span><span>${fmt(o.total)}</span></div>
+    <div class="s-row"><span>DP</span><span>${fmt(o.dp)}</span></div>
+    <div class="s-row bold" style="color:${sisa>0?'#dc2626':'#16a34a'}">
+      <span>${sisa>0?'Sisa Bayar':'★ LUNAS'}</span>
+      <span>${sisa>0?fmt(sisa):''}</span>
+    </div>
+    <hr class="s-divider">
+    <div class="s-row"><span>Est. Selesai</span><span>${o.finishDate||'-'}</span></div>
+    ${o.notes?`<div class="s-row"><span>Catatan</span><span>${o.notes}</span></div>`:''}
+    <hr class="s-divider">
+    <div class="struk-ft"><p>Terima kasih telah mempercayakan</p><p>pakaian Anda kepada kami 🙏</p></div>`;
+  document.getElementById('printModal').style.display='flex';
+}
+
+// ══════════════════════════════════════════════════════
+//  CUSTOMERS
+// ══════════════════════════════════════════════════════
+async function pgCustomers() {
+  const custs=await DB.getCustomers();
+  document.getElementById('content').innerHTML=`
+    <div class="card">
+      <div class="card-hd">
+        <div class="card-title">👥 Data Pelanggan (${custs.length})</div>
+        <button class="btn btn-primary btn-sm" onclick="custModal({})">➕ Tambah</button>
+      </div>
+      <div class="srch fg"><span class="srch-ico">🔍</span>
+        <input type="text" placeholder="Cari nama atau telepon..." oninput="filterCustTbl(this.value)"></div>
+      <div id="custTbl">${renderCustTbl(custs)}</div>
+    </div>`;
+  window._custAll=custs;
+}
+function renderCustTbl(list) {
+  if(!list.length) return `<div class="empty"><div class="empty-ico">👥</div><p>Belum ada pelanggan</p></div>`;
+  return `<div class="tbl-wrap"><table>
+    <tr><th>ID</th><th>Nama</th><th>Telepon</th><th>Alamat</th><th>Order</th><th>Daftar</th><th>Aksi</th></tr>
+    ${list.map(c=>`<tr>
+      <td style="font-size:.74rem;color:var(--c-text3)">${c.id}</td>
+      <td><b style="font-size:.85rem">${c.name}</b></td>
+      <td style="font-size:.83rem">${c.phone}</td>
+      <td style="font-size:.8rem;color:var(--c-text3)">${c.address||'-'}</td>
+      <td><span class="badge b-proses">${c.totalOrders||0}</span></td>
+      <td style="font-size:.76rem;white-space:nowrap">${c.joinDate||'-'}</td>
+      <td><button class="btn btn-ghost btn-sm" onclick='custModal(${JSON.stringify(c)})'>✏️</button></td>
+    </tr>`).join('')}
+  </table></div>`;
+}
+function filterCustTbl(q) {
+  const f=(window._custAll||[]).filter(c=>c.name.toLowerCase().includes(q.toLowerCase())||c.phone.includes(q));
+  document.getElementById('custTbl').innerHTML=renderCustTbl(f);
+}
+function custModal(c) {
+  document.getElementById('gModalBody').innerHTML=`
+    <div class="modal-hd"><span class="modal-title">${c.id?'✏️ Edit':'➕ Tambah'} Pelanggan</span>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('gModal')">✕</button></div>
+    <div class="fg"><label>Nama *</label><input type="text" id="mCN" value="${c.name||''}" placeholder="Nama lengkap"></div>
+    <div class="fg"><label>Telepon *</label><input type="tel" id="mCP" value="${c.phone||''}" placeholder="08xxx"></div>
+    <div class="fg"><label>Alamat</label><input type="text" id="mCA" value="${c.address||''}" placeholder="Alamat"></div>
+    <div class="modal-ft">
+      <button class="btn btn-ghost" onclick="closeModal('gModal')">Batal</button>
+      <button class="btn btn-primary" onclick="saveCust('${c.id||''}')">💾 Simpan</button>
+    </div>`;
+  openModal('gModal');
+}
+async function saveCust(id) {
+  const name=document.getElementById('mCN').value.trim();
+  const phone=document.getElementById('mCP').value.trim();
+  const address=document.getElementById('mCA').value.trim();
+  if(!name||!phone){toast('Nama dan telepon wajib diisi','err');return}
+  const res=await DB.saveCustomer({id:id||undefined,name,phone,address});
+  if(res.success){toast('Pelanggan disimpan!','ok');closeModal('gModal');pgCustomers();}
+  else toast(res.message||'Gagal','err');
+}
+
+// ══════════════════════════════════════════════════════
+//  SERVICES
+// ══════════════════════════════════════════════════════
+async function pgServices() {
+  const svcs=await DB.getServices(false);
+  document.getElementById('content').innerHTML=`
+    <div class="card">
+      <div class="card-hd">
+        <div class="card-title">🏷️ Layanan & Harga</div>
+        <button class="btn btn-primary btn-sm" onclick="svcModal({})">➕ Tambah</button>
+      </div>
+      <div class="tbl-wrap"><table>
+        <tr><th>ID</th><th>Nama Layanan</th><th>Harga</th><th>Satuan</th><th>Deskripsi</th><th>Status</th><th>Aksi</th></tr>
+        ${svcs.map(s=>`<tr>
+          <td style="font-size:.74rem;color:var(--c-text3)">${s.id}</td>
+          <td><b style="font-size:.85rem">${s.name}</b></td>
+          <td style="font-weight:800;color:var(--c-brand)">${fmt(s.price)}</td>
+          <td>/ ${s.unit}</td>
+          <td style="font-size:.8rem;color:var(--c-text3)">${s.desc||'-'}</td>
+          <td><span class="badge ${s.active!==false?'b-selesai':'b-batal'}">${s.active!==false?'Aktif':'Nonaktif'}</span></td>
+          <td><div style="display:flex;gap:4px">
+            <button class="btn btn-ghost btn-sm" onclick='svcModal(${JSON.stringify(s)})'>✏️</button>
+            <button class="btn btn-danger btn-sm" onclick="delSvc('${s.id}')">🗑️</button>
+          </div></td>
+        </tr>`).join('')}
+      </table></div>
+    </div>`;
+}
+function svcModal(s) {
+  document.getElementById('gModalBody').innerHTML=`
+    <div class="modal-hd"><span class="modal-title">${s.id?'✏️ Edit':'➕ Tambah'} Layanan</span>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('gModal')">✕</button></div>
+    <div class="form-row cols2">
+      <div class="fg"><label>Nama *</label><input type="text" id="sN" value="${s.name||''}" placeholder="Nama layanan"></div>
+      <div class="fg"><label>Satuan *</label>
+        <select id="sU">${['kg','pcs','item','pasang','set'].map(u=>`<option value="${u}" ${s.unit===u?'selected':''}>${u}</option>`).join('')}</select></div>
+    </div>
+    <div class="form-row cols2">
+      <div class="fg"><label>Harga (Rp) *</label><input type="number" id="sP" value="${s.price||''}" placeholder="0"></div>
+      <div class="fg"><label>Status</label>
+        <select id="sA">
+          <option value="true" ${s.active!==false?'selected':''}>Aktif</option>
+          <option value="false" ${s.active===false?'selected':''}>Nonaktif</option>
+        </select></div>
+    </div>
+    <div class="fg"><label>Deskripsi</label><textarea id="sD" placeholder="Deskripsi...">${s.desc||''}</textarea></div>
+    <div class="modal-ft">
+      <button class="btn btn-ghost" onclick="closeModal('gModal')">Batal</button>
+      <button class="btn btn-primary" onclick="saveSvc('${s.id||''}')">💾 Simpan</button>
+    </div>`;
+  openModal('gModal');
+}
+async function saveSvc(id) {
+  const name=document.getElementById('sN').value.trim();
+  const unit=document.getElementById('sU').value;
+  const price=parseFloat(document.getElementById('sP').value);
+  const desc=document.getElementById('sD').value.trim();
+  const active=document.getElementById('sA').value==='true';
+  if(!name||!price){toast('Nama dan harga wajib diisi','err');return}
+  await DB.saveService({id:id||undefined,name,unit,price,desc,active});
+  toast('Layanan disimpan!','ok'); closeModal('gModal'); pgServices();
+}
+async function delSvc(id) {
+  if(!confirm('Hapus layanan ini?')) return;
+  await DB.deleteService(id); toast('Layanan dihapus','ok'); pgServices();
+}
+
+// ══════════════════════════════════════════════════════
+//  LAPORAN
+// ══════════════════════════════════════════════════════
+async function pgLaporan() {
+  const orders=await DB.getOrders();
+  const now=new Date();
+  const thisMonth=now.toLocaleDateString('id-ID',{month:'2-digit',year:'numeric'}).replace('/','/');;
+
+  // Summary per status
+  const summary={Proses:0,Selesai:0,Diambil:0,Batal:0};
+  let totalRev=0,totalDP=0,totalSisa=0;
+  orders.forEach(o=>{
+    summary[o.status]=(summary[o.status]||0)+1;
+    totalRev+=parseFloat(o.total)||0;
+    totalDP+=parseFloat(o.dp)||0;
+    totalSisa+=parseFloat(o.sisa)||0;
+  });
+
+  // Top services
+  const svcCount={};
+  orders.forEach(o=>{ try{JSON.parse(o.items).forEach(i=>{svcCount[i.name]=(svcCount[i.name]||0)+i.qty})}catch(e){} });
+  const topSvc=Object.entries(svcCount).sort((a,b)=>b[1]-a[1]).slice(0,5);
+
+  document.getElementById('content').innerHTML=`
+    <div class="stats-grid" style="margin-bottom:14px">
+      <div class="stat"><div class="stat-icon si-blue">📦</div><div>
+        <div class="stat-lbl">Total Order</div><div class="stat-val">${orders.length}</div></div></div>
+      <div class="stat"><div class="stat-icon si-green">💰</div><div>
+        <div class="stat-lbl">Total Omset</div>
+        <div class="stat-val" style="font-size:1rem">${fmt(totalRev)}</div></div></div>
+      <div class="stat"><div class="stat-icon si-teal">✅</div><div>
+        <div class="stat-lbl">Total Terbayar</div>
+        <div class="stat-val" style="font-size:1rem">${fmt(totalDP)}</div></div></div>
+      <div class="stat"><div class="stat-icon si-yellow">⏰</div><div>
+        <div class="stat-lbl">Piutang</div>
+        <div class="stat-val" style="font-size:1rem;color:var(--c-red)">${fmt(totalSisa)}</div></div></div>
+    </div>
+    <div class="dash-grid">
+      <div class="card">
+        <div class="card-title" style="margin-bottom:12px">📊 Sebaran Status Order</div>
+        ${Object.entries(summary).map(([k,v])=>`
+          <div class="total-row">
+            <span>${sBadge(k)} <span style="margin-left:6px">${k}</span></span>
+            <b>${v} order</b>
+          </div>`).join('')}
+      </div>
+      <div class="card">
+        <div class="card-title" style="margin-bottom:12px">🏆 Layanan Terpopuler</div>
+        ${topSvc.length?topSvc.map(([name,qty],i)=>`
+          <div class="total-row">
+            <span style="font-size:.85rem">${i+1}. ${name}</span>
+            <span class="badge b-proses">${qty} ${qty>1?'unit':'unit'}</span>
+          </div>`).join(''):`<div class="empty"><p>Belum ada data</p></div>`}
+      </div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <div class="card-hd">
+        <div class="card-title">📁 Export Data</div>
+      </div>
+      <p style="font-size:.83rem;color:var(--c-text2);margin-bottom:12px">
+        Download data order dalam format CSV untuk dibuka di Excel atau Google Sheets.
+      </p>
+      <button class="btn btn-ghost" onclick="exportCSV()">⬇️ Download CSV Orders</button>
+    </div>`;
+}
+
+async function exportCSV() {
+  const csv=await DB.exportOrdersCSV();
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download='laundri-orders.csv'; a.click();
+  URL.revokeObjectURL(url);
+  toast('File CSV berhasil didownload!','ok');
+}
+
+// ══════════════════════════════════════════════════════
+//  SETTINGS
+// ══════════════════════════════════════════════════════
+async function pgSettings() {
+  const s=await DB.getSettings();
+  document.getElementById('content').innerHTML=`
+    <div class="card" style="max-width:580px">
+      <div class="card-title" style="margin-bottom:18px">⚙️ Pengaturan Usaha</div>
+      <div class="fg"><label>Nama Usaha</label><input type="text" id="setN" value="${s.nama_usaha||''}"></div>
+      <div class="fg"><label>Alamat</label><textarea id="setA">${s.alamat||''}</textarea></div>
+      <div class="form-row cols2">
+        <div class="fg"><label>Telepon</label><input type="tel" id="setT" value="${s.telepon||''}"></div>
+        <div class="fg"><label>WhatsApp</label><input type="tel" id="setW" value="${s.whatsapp||''}"></div>
+      </div>
+      <button class="btn btn-primary" onclick="saveSettings()">💾 Simpan</button>
+    </div>
+    <div class="card" style="max-width:580px;margin-top:14px">
+      <div class="card-title" style="margin-bottom:10px">📱 Tentang Aplikasi</div>
+      <div style="font-size:.83rem;color:var(--c-text2);line-height:1.7">
+        <p><b>Laundri Pro v1.0</b> — PWA Offline</p>
+        <p>Data tersimpan di browser (IndexedDB) — tidak memerlukan internet.</p>
+        <p>Untuk install sebagai aplikasi: buka di Chrome → klik <b>📲 Install App</b> di pojok kanan atas.</p>
+      </div>
+    </div>
+    <div class="card" style="max-width:580px;margin-top:14px">
+      <div class="card-title" style="margin-bottom:10px">🗑️ Reset Data</div>
+      <p style="font-size:.83rem;color:var(--c-text2);margin-bottom:12px">
+        Hapus semua data dari perangkat ini. <b style="color:var(--c-red)">Tindakan ini tidak bisa dibatalkan!</b>
+      </p>
+      <button class="btn btn-danger btn-sm" onclick="resetData()">🗑️ Hapus Semua Data</button>
+    </div>`;
+}
+async function saveSettings() {
+  const data={
+    nama_usaha:document.getElementById('setN').value.trim(),
+    alamat:document.getElementById('setA').value.trim(),
+    telepon:document.getElementById('setT').value.trim(),
+    whatsapp:document.getElementById('setW').value.trim(),
+  };
+  await DB.saveSettings(data);
+  S.settings={...S.settings,...data};
+  document.getElementById('sbName').textContent=data.nama_usaha||'Laundri Pro';
+  toast('Pengaturan disimpan!','ok');
+}
+async function resetData() {
+  if(!confirm('YAKIN ingin menghapus SEMUA data? Tindakan ini tidak dapat dibatalkan!')) return;
+  if(!confirm('Konfirmasi sekali lagi: Hapus semua data order, pelanggan, dan layanan?')) return;
+  indexedDB.deleteDatabase('LaundriProDB');
+  toast('Data dihapus. Halaman akan dimuat ulang...','ok');
+  setTimeout(()=>location.reload(), 1500);
+}
+</script>
+</body>
+</html>
